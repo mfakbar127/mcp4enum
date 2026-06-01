@@ -4,9 +4,11 @@
   "description": "MCP server enumeration tool for security professionals and CTF players",
   "type": "module",
   "bin": "./dist/cli.js",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "bun build src/cli.ts --outfile dist/cli.js --target node --bundle --format esm && chmod +x dist/cli.js",
+    "build": "bunup && chmod +x dist/cli.js && cp dist/cli.js mcp4enum && chmod +x mcp4enum",
     "dev": "bunup --watch",
     "lint": "biome check . && eslint .",
     "lint:fix": "biome check --write . && eslint --fix .",

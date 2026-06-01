@@ -48,3 +48,6 @@ coverage/
 .zip
 
 .claude/
+
+# Standalone binary
+/mcp4enum
