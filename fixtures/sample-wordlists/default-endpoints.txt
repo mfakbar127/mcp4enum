@@ -1,0 +1,16 @@
+# Default MCP endpoint candidates
+# Lines starting with # are ignored
+
+mcp
+mcp/sse
+sse
+api/mcp
+api/mcp/sse
+v1/mcp
+v1/mcp/sse
+mcp/v1
+mcp/v1/sse
+stream
+events
+mcp/stream
+mcp/events

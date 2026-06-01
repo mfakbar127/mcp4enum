@@ -1,0 +1,47 @@
+{
+  "name": "mcp4enum",
+  "version": "1.0.0",
+  "description": "MCP server enumeration tool for security professionals and CTF players",
+  "type": "module",
+  "bin": "./dist/cli.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "bun build src/cli.ts --outfile dist/cli.js --target node --bundle --format esm && chmod +x dist/cli.js",
+    "dev": "bunup --watch",
+    "lint": "biome check . && eslint .",
+    "lint:fix": "biome check --write . && eslint --fix .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "release": "bun run build && npm publish --provenance"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "citty": "^0.2.2",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.16",
+    "@changesets/cli": "^2.31.0",
+    "@vitest/coverage-v8": "^4.1.7",
+    "bunup": "^0.16.32",
+    "eslint": "^9.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.1.7"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "enumeration",
+    "security",
+    "ctf",
+    "pentesting",
+    "reconnaissance"
+  ],
+  "author": "Claude",
+  "license": "MIT"
+}
