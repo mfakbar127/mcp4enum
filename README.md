@@ -9,8 +9,9 @@ Quickly assess the accessible attack surface and capabilities of a target MCP en
 <details>
 <summary>Click to expand</summary>
 
-<!-- Add screenshot here -->
-<!-- ![mcp4enum in action](screenshot.png) -->
+![mcp4enum help output](docs/1-help.png)
+
+![mcp4enum usage example](docs/2-usage-example.png)
 
 </details>
 

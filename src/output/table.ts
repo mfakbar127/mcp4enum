@@ -6,13 +6,15 @@ function truncate(str: string, maxLength: number): string {
   return `${str.slice(0, maxLength - 3)}...`;
 }
 
-export function formatToolsTable(tools: Tool[]): string {
-  if (tools.length === 0) {
-    return pc.dim('  No tools discovered');
-  }
-
+export function formatToolsTable(tools: Tool[], expandSchema?: boolean): string {
   const lines: string[] = [];
   lines.push(pc.bold(`\n  Tools (${tools.length}):`));
+
+  if (tools.length === 0) {
+    lines.push(pc.dim('  No tools found.'));
+    return lines.join('\n');
+  }
+
   lines.push('');
 
   for (const tool of tools) {
@@ -20,18 +22,34 @@ export function formatToolsTable(tools: Tool[]): string {
     if (tool.description) {
       lines.push(`    ${pc.dim(truncate(tool.description, 70))}`);
     }
+
+    if (expandSchema && tool.inputSchema) {
+      const schema = tool.inputSchema as Record<string, unknown>;
+      const properties = (schema as { properties?: Record<string, { type?: string; description?: string }> }).properties;
+      const required = (schema as { required?: string[] }).required ?? [];
+      if (properties) {
+        const propEntries = Object.entries(properties);
+        for (const [name, prop] of propEntries) {
+          const req = required.includes(name) ? pc.red('*') : '';
+          const type = prop.type ?? 'any';
+          lines.push(`    ${pc.dim(`  ${name}${req}: ${type}${prop.description ? ` — ${prop.description}` : ''}`)}`);
+        }
+      }
+    }
   }
 
   return lines.join('\n');
 }
 
 export function formatResourcesTable(resources: Resource[]): string {
-  if (resources.length === 0) {
-    return pc.dim('  No resources discovered');
-  }
-
   const lines: string[] = [];
   lines.push(pc.bold(`\n  Resources (${resources.length}):`));
+
+  if (resources.length === 0) {
+    lines.push(pc.dim('  No resources found.'));
+    return lines.join('\n');
+  }
+
   lines.push('');
 
   for (const resource of resources) {
@@ -42,18 +60,23 @@ export function formatResourcesTable(resources: Resource[]): string {
     if (resource.mimeType) {
       lines.push(`    ${pc.dim(`MIME: ${resource.mimeType}`)}`);
     }
+    if (resource.description) {
+      lines.push(`    ${pc.dim(truncate(resource.description, 70))}`);
+    }
   }
 
   return lines.join('\n');
 }
 
 export function formatResourceTemplatesTable(templates: ResourceTemplate[]): string {
-  if (templates.length === 0) {
-    return pc.dim('  No resource templates discovered');
-  }
-
   const lines: string[] = [];
   lines.push(pc.bold(`\n  Resource Templates (${templates.length}):`));
+
+  if (templates.length === 0) {
+    lines.push(pc.dim('  No resource templates found.'));
+    return lines.join('\n');
+  }
+
   lines.push('');
 
   for (const template of templates) {
@@ -70,12 +93,14 @@ export function formatResourceTemplatesTable(templates: ResourceTemplate[]): str
 }
 
 export function formatPromptsTable(prompts: Prompt[]): string {
-  if (prompts.length === 0) {
-    return pc.dim('  No prompts discovered');
-  }
-
   const lines: string[] = [];
   lines.push(pc.bold(`\n  Prompts (${prompts.length}):`));
+
+  if (prompts.length === 0) {
+    lines.push(pc.dim('  No prompts found.'));
+    return lines.join('\n');
+  }
+
   lines.push('');
 
   for (const prompt of prompts) {
@@ -87,6 +112,29 @@ export function formatPromptsTable(prompts: Prompt[]): string {
       const args = prompt.arguments.map(a => a.name).join(', ');
       lines.push(`    ${pc.dim(`Args: ${args}`)}`);
     }
+  }
+
+  return lines.join('\n');
+}
+
+export function renderInputSchema(
+  toolName: string,
+  schema: Record<string, unknown>,
+): string {
+  const lines: string[] = [];
+  const properties = (
+    schema as { properties?: Record<string, { type?: string; description?: string }> }
+  ).properties;
+  const required = (schema as { required?: string[] }).required ?? [];
+
+  if (!properties) return '';
+
+  lines.push(`${pc.bold(`  ${toolName} input:`)}`);
+  for (const [name, prop] of Object.entries(properties)) {
+    const req = required.includes(name) ? pc.red(' *required') : '';
+    const type = prop.type ?? 'any';
+    const desc = prop.description ? ` — ${prop.description}` : '';
+    lines.push(`    ${name}: ${type}${req}${desc}`);
   }
 
   return lines.join('\n');

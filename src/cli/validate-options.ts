@@ -1,12 +1,16 @@
+import { existsSync } from 'node:fs';
+import { resolve, extname } from 'node:path';
+import process from 'node:process';
 import { ValidationError } from '../utils/errors.js';
 
 export interface EnumerateOptions {
-  url?: string;
-  endpoint: string;
+  connectionTarget: { kind: 'url'; url: string; endpoint: string } | { kind: 'file'; filePath: string } | { kind: 'command'; command: string };
+  auth?: string;
   tool: boolean;
   resource: boolean;
   'list-resource-templates': boolean;
   'list-prompts': boolean;
+  'input-schema': boolean;
   json: boolean;
   verbose: boolean;
 }
@@ -18,22 +22,38 @@ export interface BruteforceOptions {
   verbose: boolean;
 }
 
-export function validateEnumerateOptions(args: EnumerateOptions): { url: string; endpoint: string } {
-  if (!args.url) {
-    throw new ValidationError('URL is required. Use --url <url>');
+export function validateEnumerateOptions(args: {
+  url?: string;
+  command?: string;
+  file?: string;
+  endpoint: string;
+}): EnumerateOptions['connectionTarget'] {
+  if (args.file) {
+    const colonIdx = args.file.lastIndexOf(':');
+    const filePart = colonIdx > 1 ? args.file.slice(0, colonIdx) : args.file;
+    const filePath = resolve(process.cwd(), filePart);
+
+    if (!existsSync(filePath)) {
+      throw new ValidationError(`File not found: ${filePath}`);
+    }
+
+    return { kind: 'file', filePath };
   }
 
-  // Validate URL format
-  try {
-    new URL(args.url);
-  } catch {
-    throw new ValidationError(`Invalid URL format: ${args.url}`);
+  if (args.command) {
+    return { kind: 'command', command: args.command };
   }
 
-  return {
-    url: args.url,
-    endpoint: args.endpoint,
-  };
+  if (args.url) {
+    try {
+      new URL(args.url);
+    } catch {
+      throw new ValidationError(`Invalid URL format: ${args.url}`);
+    }
+    return { kind: 'url', url: args.url, endpoint: args.endpoint };
+  }
+
+  throw new ValidationError('Provide one of --url <url>, --command <cmd>, or --file <file>');
 }
 
 export function validateBruteforceOptions(args: BruteforceOptions): { url: string; wordlist: string } {
@@ -41,7 +61,6 @@ export function validateBruteforceOptions(args: BruteforceOptions): { url: strin
     throw new ValidationError('URL is required for endpoint discovery. Use --url <url>');
   }
 
-  // Validate URL format
   try {
     new URL(args.url);
   } catch {
@@ -54,6 +73,11 @@ export function validateBruteforceOptions(args: BruteforceOptions): { url: strin
   };
 }
 
-export function shouldEnumerateAll(args: EnumerateOptions): boolean {
+export function shouldEnumerateAll(args: {
+  tool: boolean;
+  resource: boolean;
+  'list-resource-templates': boolean;
+  'list-prompts': boolean;
+}): boolean {
   return !args.tool && !args.resource && !args['list-resource-templates'] && !args['list-prompts'];
 }

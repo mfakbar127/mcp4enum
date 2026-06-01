@@ -14,7 +14,10 @@ describe('CLI', () => {
     const { stdout } = await exec('node', [distPath, '--help']);
     expect(stdout).toContain('mcp4enum');
     expect(stdout).toContain('--url');
-    expect(stdout).toContain('--endpoint');
+    expect(stdout).toContain('--command');
+    expect(stdout).toContain('--file');
+    expect(stdout).toContain('--auth');
+    expect(stdout).toContain('--input-schema');
   });
 
   it('prints version', async () => {
@@ -22,13 +25,15 @@ describe('CLI', () => {
     expect(stdout).toContain('1.0.0');
   });
 
-  it('exits with error when url is missing', async () => {
+  it('exits with error when no connection target is provided', async () => {
     try {
       await exec('node', [distPath, '--endpoint', 'mcp']);
       expect.fail('Should have thrown');
     } catch (error: any) {
-      expect(error.code).toBe(2);
-      expect(error.stderr || error.stdout).toContain('required');
+      expect(error.code).toBe(1);
+      expect(error.stderr || error.stdout).toContain('--url');
+      expect(error.stderr || error.stdout).toContain('--command');
+      expect(error.stderr || error.stdout).toContain('--file');
     }
   });
 
